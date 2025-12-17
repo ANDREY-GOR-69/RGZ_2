@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}Результаты поиска - Аптека "Здоровье+"{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-capsule"></i> Результаты поиска</h2>
+    <a href="{{ url_for('index') }}" class="btn btn-outline-primary">
+        <i class="bi bi-arrow-left"></i> Новый поиск
+    </a>
+</div>
+
+{% if medicines.items %}
+<div class="table-responsive">
+    <table class="table table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Название</th>
+                <th>Международное название</th>
+                <th>Рецептурный</th>
+                <th>Цена (₽)</th>
+                <th>Наличие</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for medicine in medicines.items %}
+            <tr {% if medicine.quantity == 0 %}class="table-warning"{% endif %}>
+                <td><strong>{{ medicine.name }}</strong></td>
+                <td>{{ medicine.generic_name }}</td>
+                <td>
+                    {% if medicine.prescription_required %}
+                        <span class="badge bg-danger badge-prescription">По рецепту</span>
+                    {% else %}
+                        <span class="badge bg-success badge-prescription">Без рецепта</span>
+                    {% endif %}
+                </td>
+                <td>{{ "%.2f"|format(medicine.price) }}</td>
+                <td>
+                    {% if medicine.quantity == 0 %}
+                        <span class="badge bg-secondary">Отсутствует</span>
+                    {% else %}
+                        <span class="badge bg-success">{{ medicine.quantity }} шт.</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Пагинация с исправленными ссылками -->
+<nav aria-label="Навигация по страницам">
+    <ul class="pagination justify-content-center">
+        <!-- Кнопка "Назад" -->
+        {% if medicines.has_prev %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('search', page=medicines.prev_num, **search_params) }}">
+                    &laquo; Назад
+                </a>
+            </li>
+        {% else %}
+            <li class="page-item disabled">
+                <span class="page-link">&laquo; Назад</span>
+            </li>
+        {% endif %}
+
+        <!-- Номера страниц -->
+        {% for page_num in medicines.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+            {% if page_num %}
+                {% if page_num == medicines.page %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ page_num }}</span>
+                    </li>
+                {% else %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('search', page=page_num, **search_params) }}">
+                            {{ page_num }}
+                        </a>
+                    </li>
+                {% endif %}
+            {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">...</span>
+                </li>
+            {% endif %}
+        {% endfor %}
+
+        <!-- Кнопка "Вперед" -->
+        {% if medicines.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('search', page=medicines.next_num, **search_params) }}">
+                    Вперед &raquo;
+                </a>
+            </li>
+        {% else %}
+            <li class="page-item disabled">
+                <span class="page-link">Вперед &raquo;</span>
+            </li>
+        {% endif %}
+    </ul>
+</nav>
+
+<div class="text-center mt-3">
+    <p class="text-muted">
+        Показано {{ medicines.items|length }} из {{ medicines.total }} результатов
+        {% if medicines.total > medicines.items|length %}
+            (страница {{ medicines.page }} из {{ medicines.pages }})
+        {% endif %}
+    </p>
+</div>
+{% else %}
+<div class="alert alert-warning text-center">
+    <h4><i class="bi bi-exclamation-triangle"></i> Лекарства не найдены</h4>
+    <p>Попробуйте изменить параметры поиска или введите другое название</p>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Профиль - Аптека "Здоровье+"{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="bi bi-person-circle"></i> Ваш профиль</h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-8">
+                        <h5>Информация о пользователе</h5>
+                        <table class="table table-borderless">
+                            <tr>
+                                <th width="30%">Логин:</th>
+                                <td>{{ user.username }}</td>
+                            </tr>
+                            <tr>
+                                <th>Роль:</th>
+                                <td>
+                                    {% if user.role == 'pharmacist' %}
+                                        <span class="badge bg-danger">Фармацевт</span>
+                                    {% else %}
+                                        <span class="badge bg-success">Обычный пользователь</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>ID:</th>
+                                <td>{{ user.id }}</td>
+                            </tr>
+                        </table>
+                        
+                        <div class="mt-4">
+                            <h5>Доступные действия:</h5>
+                            <div class="list-group">
+                                <a href="{{ url_for('index') }}" class="list-group-item list-group-item-action">
+                                    <i class="bi bi-search"></i> Поиск лекарств
+                                </a>
+                                {% if user.role == 'pharmacist' %}
+                                <a href="{{ url_for('admin_dashboard') }}" class="list-group-item list-group-item-action">
+                                    <i class="bi bi-speedometer2"></i> Панель фармацевта
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4 border-start">
+                        <h5>Управление аккаунтом</h5>
+                        
+                        {% if user.role != 'pharmacist' %}
+                        <div class="alert alert-warning">
+                            <h6><i class="bi bi-exclamation-triangle"></i> Удаление аккаунта</h6>
+                            <p class="small">Вы можете удалить свой аккаунт. Это действие невозможно отменить.</p>
+                            <form method="POST" action="{{ url_for('delete_account') }}" 
+                                  onsubmit="return confirm('Вы уверены, что хотите удалить свой аккаунт? Это действие нельзя отменить.');">
+                                <button type="submit" class="btn btn-outline-danger btn-sm w-100">
+                                    <i class="bi bi-trash"></i> Удалить аккаунт
+                                </button>
+                            </form>
+                        </div>
+                        {% else %}
+                        <div class="alert alert-info">
+                            <h6><i class="bi bi-shield-check"></i> Аккаунт фармацевта</h6>
+                            <p class="small">Аккаунт фармацевта защищен от удаления для обеспечения безопасности системы.</p>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="mt-3">
+                            <a href="{{ url_for('logout') }}" class="btn btn-outline-secondary w-100">
+                                <i class="bi bi-box-arrow-right"></i> Выйти из системы
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

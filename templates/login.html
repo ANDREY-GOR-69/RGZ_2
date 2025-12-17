@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Вход в систему - Аптека "Здоровье+"{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="bi bi-box-arrow-in-right"></i> Вход в систему</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('login') }}">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Логин:</label>
+                        <input type="text" class="form-control" id="username" name="username" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Пароль:</label>
+                        <input type="password" class="form-control" id="password" name="password" required>
+                    </div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-box-arrow-in-right"></i> Войти
+                        </button>
+                    </div>
+                </form>
+                
+                <div class="mt-3 text-center">
+                    <a href="{{ url_for('register') }}">Нет аккаунта? Зарегистрироваться</a>
+                </div>
+                
+                <hr>
+                
+                <div class="text-center">
+                    <h6>Тестовые аккаунты:</h6>
+                    <div class="alert alert-info">
+                        <p class="mb-1"><strong>Фармацевт:</strong></p>
+                        <p class="mb-1">Логин: <code>pharmacist</code></p>
+                        <p>Пароль: <code>PharmacyAdmin123!</code></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

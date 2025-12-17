@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Регистрация - Аптека "Здоровье+"{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0"><i class="bi bi-person-plus"></i> Регистрация нового пользователя</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('register') }}" id="registerForm">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Логин:</label>
+                        <input type="text" class="form-control" id="username" name="username" 
+                               required pattern="[\w\d\.\-_]+" minlength="3" maxlength="80"
+                               title="Только латинские буквы, цифры, точки, дефисы и подчеркивания (3-80 символов)">
+                        <div class="form-text">Латинские буквы, цифры, . - _ (3-80 символов)</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Пароль:</label>
+                        <input type="password" class="form-control" id="password" name="password" 
+                               required minlength="6" maxlength="100">
+                        <div class="form-text">Минимум 6 символов</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="confirm_password" class="form-label">Подтверждение пароля:</label>
+                        <input type="password" class="form-control" id="confirm_password" name="confirm_password" 
+                               required minlength="6" maxlength="100">
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-person-check"></i> Зарегистрироваться
+                        </button>
+                        <a href="{{ url_for('login') }}" class="btn btn-outline-secondary">
+                            <i class="bi bi-box-arrow-in-right"></i> Уже есть аккаунт? Войти
+                        </a>
+                    </div>
+                </form>
+                
+                <hr>
+                
+                <div class="alert alert-info">
+                    <h6><i class="bi bi-info-circle"></i> Информация:</h6>
+                    <ul class="mb-0">
+                        <li>Все новые пользователи регистрируются как <strong>обычные пользователи</strong></li>
+                        <li>Фармацевтов может создавать только администратор системы</li>
+                        <li>Обычные пользователи могут искать лекарства и управлять своим аккаунтом</li>
+                        <li>Фармацевты имеют доступ к управлению базой лекарств</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Валидация формы регистрации
+document.getElementById('registerForm').addEventListener('submit', function(event) {
+    const password = document.getElementById('password').value;
+    const confirmPassword = document.getElementById('confirm_password').value;
+    const username = document.getElementById('username').value;
+    
+    // Проверка совпадения паролей
+    if (password !== confirmPassword) {
+        alert('Пароли не совпадают!');
+        event.preventDefault();
+        return false;
+    }
+    
+    // Проверка сложности пароля
+    if (password.length < 6) {
+        alert('Пароль должен содержать минимум 6 символов!');
+        event.preventDefault();
+        return false;
+    }
+    
+    // Проверка логина на допустимые символы
+    const usernameRegex = /^[\w\d\.\-_]+$/;
+    if (!usernameRegex.test(username)) {
+        alert('Логин содержит недопустимые символы! Разрешены только латинские буквы, цифры и символы . - _');
+        event.preventDefault();
+        return false;
+    }
+    
+    return true;
+});
+</script>
+{% endblock %}
